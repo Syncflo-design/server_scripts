@@ -3,7 +3,8 @@ import pandas as pd
 import frappe
 
 @frappe.whitelist()
-def read_excel(item):
+def read_excel(http_method,item):
+    http_method = http_method
     item_doc = item
     # read spreadsheet file
     file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_item_info.xlsx"})
@@ -21,7 +22,7 @@ def read_excel(item):
         item_doc.custom_size = additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else ''
         item_doc.custom_colour = additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else ''
         item_doc.save(ignore_permissions=True)
-        frappe.db.commit()
+        frappe.db.commit()      
     else:
         df = pd.read_excel(file_stream, sheet_name="Fashion")
         
