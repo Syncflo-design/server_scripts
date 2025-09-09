@@ -38,3 +38,4 @@ def read_excel(http_method,item):
             item_doc.custom_base_cloth = additional_item_info['Base Cloth']  if str(additional_item_info['Base Cloth'])!="nan" else ''
             item_doc.save(ignore_permissions=True)
             frappe.db.commit()
+    frappe.logger().info(f"Doing something in background with: {item}")
