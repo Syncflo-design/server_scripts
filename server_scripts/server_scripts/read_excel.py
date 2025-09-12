@@ -24,7 +24,7 @@ def read_excel():
         file_stream = BytesIO(file_contents)
 
         for item in items:
-            item_doc = item
+            item_doc = frappe.get_doc("Item",item['name'])
             # read spreadsheet file
             
             # Use pandas to read the Excel file directly from the byte stream
