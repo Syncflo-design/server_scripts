@@ -17,7 +17,7 @@ def read_excel():
             fields=["name", "item_code"], 
             limit_start=0 if index == "Done" else index
         )
-        file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_item_info.xlsx_0304b3e.ods"})
+        file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_info.xlsx"})
         # Extract the file content
         file_contents = file_doc.get_content()
         # Wrap content in a BytesIO object for pandas to read from memory
