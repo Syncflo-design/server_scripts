@@ -3,7 +3,8 @@ import pandas as pd
 import frappe
 from frappe.utils import getdate
 
-def read_exel():
+@frappe.whitelist()
+def read_excel():
     tracker = frappe.get_doc("Job Tracker")
     index = tracker.index
     last_date = tracker.lastdate
