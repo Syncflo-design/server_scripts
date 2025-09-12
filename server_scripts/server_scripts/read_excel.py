@@ -70,5 +70,3 @@ def read_excel():
     finally:
         release_lock()
 
-if __name__ == "__main__":
-    read_excel()
