@@ -3,28 +3,19 @@ import pandas as pd
 import frappe
 import os, sys, time
 
-LOCK_FILE = "my_job.lock"
-
-def acquire_lock():
-    if os.path.exists(LOCK_FILE):
-        # already running
-        return False
-    with open(LOCK_FILE, "w") as f:
-        f.write(str(os.getpid()))
-    return True
-
-def release_lock():
-    if os.path.exists(LOCK_FILE):
-        os.remove(LOCK_FILE)
-
 
 def read_excel():
-    if not acquire_lock():
-        print("Job already running. Exiting.")
-        sys.exit(0)
+    lock_key = "my_heavy_job_running"
+
+    # check if already running
+    if frappe.cache().get(lock_key):
+        frappe.logger().info("Job already running, skipping new run.")
+        return
 
     try:
         print("Job started...")
+        # set lock with expiration (e.g. 1 hour)
+        frappe.cache().set(lock_key, True, expires_in_sec=3600)
         items = frappe.get_all(
             "Item",                      
             fields=["name", "item_code"], 
@@ -68,5 +59,4 @@ def read_excel():
     except Exception as e:
         print("Job failed:", e)
     finally:
-        release_lock()
-
+        frappe.cache().delete(lock_key)
