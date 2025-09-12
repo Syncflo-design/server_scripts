@@ -1,26 +1,22 @@
 from io import BytesIO
 import pandas as pd
 import frappe
-import os, sys, time
+from frappe.utils import getdate
 
-
-def read_excel():
-    lock_key = "my_heavy_job_running"
-
-    # check if already running
-    if frappe.cache().get(lock_key):
-        frappe.logger().info("Job already running, skipping new run.")
-        return
-
-    try:
-        print("Job started...")
-        # set lock with expiration (e.g. 1 hour)
-        frappe.cache().set(lock_key, True, expires_in_sec=3600)
+def read_exel():
+    tracker = frappe.get_doc("Job Tracker")
+    index = tracker.index
+    last_date = tracker.lastdate
+    total_items = frappe.db.count("Item")
+    if last_date != getdate() or index!="Done":
+        if index != "Done":
+            index = int(index)
         items = frappe.get_all(
             "Item",                      
             fields=["name", "item_code"], 
+            limit_start=0 if index == "Done" else index
         )
-        file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_item_info.xlsx_0.ods"})
+        file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_item_info.xlsx_0e4b53c.ods"})
         # Extract the file content
         file_contents = file_doc.get_content()
         # Wrap content in a BytesIO object for pandas to read from memory
@@ -56,7 +52,9 @@ def read_excel():
                     item_doc.custom_base_cloth = additional_item_info['Base Cloth']  if str(additional_item_info['Base Cloth'])!="nan" else ''
                     item_doc.save(ignore_permissions=True)
                     frappe.db.commit()
-    except Exception as e:
-        print("Job failed:", e)
-    finally:
-        frappe.cache().delete(lock_key)
+
+            tracker.index = "Done" if index == total_items-1 else index
+            tracker.lastDate = getdate()
+            tracker.save()
+            index+=1
+    
