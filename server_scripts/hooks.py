@@ -148,28 +148,28 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {
-	# "all": [
-	# 	"server_scripts.tasks.all"
-	# ],
-	# "daily": [
-	# 	"server_scripts.tasks.daily"
-	# ],
-	# "hourly": [
-	# 	"server_scripts.tasks.hourly"
-	# ],
-	# "weekly": [
-	# 	"server_scripts.tasks.weekly"
-	# ],
-	# "monthly": [
-	# 	"server_scripts.tasks.monthly"
-	# ],
-    "cron": {
-        "* * * * *": [
-            "server_scripts.server_scripts.read_excel.read_excel"
-        ]
-    }
-}
+# scheduler_events = {
+# 	# "all": [
+# 	# 	"server_scripts.tasks.all"
+# 	# ],
+# 	# "daily": [
+# 	# 	"server_scripts.tasks.daily"
+# 	# ],
+# 	# "hourly": [
+# 	# 	"server_scripts.tasks.hourly"
+# 	# ],
+# 	# "weekly": [
+# 	# 	"server_scripts.tasks.weekly"
+# 	# ],
+# 	# "monthly": [
+# 	# 	"server_scripts.tasks.monthly"
+# 	# ],
+#     "cron": {
+#         "* * * * *": [
+#             "server_scripts.server_scripts.read_excel.read_excel"
+#         ]
+#     }
+# }
 
 # Testing
 # -------
