@@ -6,6 +6,7 @@ from frappe.utils import getdate
 @frappe.whitelist()
 def read_excel():
     tracker = frappe.get_doc("Job Tracker")
+    
     index = tracker.index
     last_date = tracker.lastdate
     total_items = frappe.db.count("Item")
@@ -14,12 +15,16 @@ def read_excel():
         index = int(index) if index != "Done" and index else 0
         
         if index >= total_items-1 and getdate(last_date) == getdate():
+            cron = frappe.get_doc("Scheduled Job Type","update_item_add_info_cron")
+            cron.stopped = 1
+            cron.save()
             return
         
         if is_it_done == "Done" and getdate(last_date) == getdate():
+            cron = frappe.get_doc("Scheduled Job Type","update_item_add_info_cron")
+            cron.stopped = 1
+            cron.save()
             return
-        
-        
         
         
         items = frappe.get_all(
