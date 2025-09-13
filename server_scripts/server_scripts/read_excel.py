@@ -9,14 +9,14 @@ def read_excel():
     index = tracker.index
     last_date = tracker.lastdate
     total_items = frappe.db.count("Item")
-    if last_date != getdate() or index!="Done":
+    if getdate(last_date) != getdate() or index!="Done":
         is_it_done = index
         index = int(index) if index != "Done" and index else 0
         
-        if index >= total_items-1 and last_date == getdate():
+        if index >= total_items-1 and getdate(last_date) == getdate():
             return
         
-        if is_it_done == "Done" and last_date == getdate():
+        if is_it_done == "Done" and getdate(last_date) == getdate():
             return
         
         
