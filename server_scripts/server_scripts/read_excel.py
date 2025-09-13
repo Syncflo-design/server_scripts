@@ -74,4 +74,9 @@ def read_excel():
             tracker.lastdate = getdate()
             tracker.save()
             index+=1
+    else:
+        cron = frappe.get_doc("Scheduled Job Type","update_item_add_info_cron")
+        cron.stopped = 1
+        cron.save()
+        return
     
