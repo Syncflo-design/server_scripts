@@ -15,6 +15,7 @@ def read_excel():
         items = frappe.get_all(
             "Item",                      
             fields=["name", "item_code"], 
+            limit=100,
             limit_start=0 if index == "Done" else index
         )
         file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_info.xlsx"})
