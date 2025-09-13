@@ -17,23 +17,25 @@ def read_excel():
         if index >= total_items-1 and getdate(last_date) == getdate():
             cron = frappe.get_doc("Scheduled Job Type","update_item_add_info_cron")
             cron.reload()
+            cron.stopped = 1
+            cron.save()
             server_script = frappe.get_doc("Server Script", "update-item-add-info")
             server_script.reload()
             server_script.disabled = 1
             server_script.save()
-            cron.stopped = 1
-            cron.save()
+
             return
         
         if is_it_done == "Done" and getdate(last_date) == getdate():
             cron = frappe.get_doc("Scheduled Job Type","update_item_add_info_cron")
             cron.reload()
+            cron.stopped = 1
+            cron.save()
             server_script = frappe.get_doc("Server Script", "update-item-add-info")
             server_script.reload()
             server_script.disabled = 1
             server_script.save()
-            cron.stopped = 1
-            cron.save()
+
             return
         
         
