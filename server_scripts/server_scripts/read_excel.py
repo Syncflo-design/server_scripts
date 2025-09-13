@@ -9,14 +9,14 @@ def read_excel():
     index = tracker.index
     last_date = tracker.lastdate
     total_items = frappe.db.count("Item")
-    if last_date != getdate() or index!="Done":
-        
+    if (last_date != getdate() or index!="Done") and index <= total_items-1:
+
         index = int(index) if index != "Done" and index else 0
         
         items = frappe.get_all(
             "Item",                      
             fields=["name", "item_code"], 
-            limit=100,
+            limit=250,
             limit_start=0 if index == "Done" else index
         )
         file_doc = frappe.get_doc("File", {"file_url": "/private/files/add_info.xlsx"})
@@ -37,7 +37,7 @@ def read_excel():
             if not matched_row.empty:
                 additional_item_info = matched_row.iloc[0].to_dict()
                 item_doc.custom_size = additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else ''
-                item_doc.custom_colour = additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else ''
+                item_doc.custom_type = additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else ''
                 item_doc.save(ignore_permissions=True)
                 frappe.db.commit()      
             else:
