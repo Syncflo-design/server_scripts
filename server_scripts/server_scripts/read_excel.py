@@ -54,7 +54,7 @@ def read_excel():
                     item_doc.save(ignore_permissions=True)
                     frappe.db.commit()
 
-            tracker.index = "Done" if index == total_items-1 else index
+            tracker.index = "Done" if index >= total_items-1 else index
             tracker.lastdate = getdate()
             tracker.save()
             index+=1
