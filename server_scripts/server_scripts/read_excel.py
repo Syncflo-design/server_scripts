@@ -10,8 +10,9 @@ def read_excel():
     last_date = tracker.lastdate
     total_items = frappe.db.count("Item")
     if last_date != getdate() or index!="Done":
-        if index != "Done" and index:
-            index = int(index)
+        
+        index = int(index) if index != "Done" and index else 0
+        
         items = frappe.get_all(
             "Item",                      
             fields=["name", "item_code"], 
@@ -54,7 +55,7 @@ def read_excel():
                     item_doc.custom_base_cloth = additional_item_info['Base Cloth']  if str(additional_item_info['Base Cloth'])!="nan" else ''
                     item_doc.save(ignore_permissions=True)
                     frappe.db.commit()
-
+            
             tracker.index = "Done" if index >= total_items-1 else index
             tracker.lastdate = getdate()
             tracker.save()
