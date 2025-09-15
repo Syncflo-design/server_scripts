@@ -56,6 +56,7 @@ def read_excel():
             if not matched_row.empty:
                 additional_item_info = matched_row.iloc[0].to_dict()
                 frappe.db.set_value("Item", item_doc.name, {
+                    "custom_category": additional_item_info['Group'] if str(additional_item_info['Group'])!="nan" else '',
                     "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else '',
                     "custom_type": additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else ''
                 })
@@ -67,6 +68,7 @@ def read_excel():
 
                     additional_item_info = matched_row.iloc[0].to_dict()
                     frappe.db.set_value("Item", item_doc.name, {
+                        "custom_category": additional_item_info['Category'] if str(additional_item_info['Category'])!="nan" else '',
                         "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else '',
                         "custom_colour": additional_item_info['Colour']  if str(additional_item_info['Colour'])!="nan" else '',
                         "custom_sub_category": additional_item_info['Sub Category']  if str(additional_item_info['Sub Category'])!="nan" else '',
