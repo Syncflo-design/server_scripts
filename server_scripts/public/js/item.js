@@ -4,7 +4,7 @@ frappe.ui.form.on('Item', {
         custom_options_field = {'Design': 'custom_design'}
         Object.entries(custom_options_field).forEach(([key, value]) => {
             frappe.call({
-                method: "your_app.your_module.get_item_attribute_values",
+                method: "server_scripts.server_scripts.read_excel.get_item_attribute_values",
                 args: { attribute: key },
                 callback: function(r) {
                     if (r.message) {
