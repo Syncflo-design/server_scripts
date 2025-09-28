@@ -89,3 +89,11 @@ def read_excel():
         frappe.db.commit()
         return
     
+
+@frappe.whitelist()  # allow guests if needed
+def get_item_attribute_values(attribute):
+    return frappe.get_all(
+        "Item Attribute Value",
+        filters={"parent": attribute},
+        fields=["attribute_value"]
+    )
