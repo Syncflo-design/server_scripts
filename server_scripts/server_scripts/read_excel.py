@@ -56,9 +56,9 @@ def read_excel():
             if not matched_row.empty:
                 additional_item_info = matched_row.iloc[0].to_dict()
                 frappe.db.set_value("Item", item_doc.name, {
-                    "custom_category": additional_item_info['Group'] if str(additional_item_info['Group'])!="nan" else '',
-                    "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else '',
-                    "custom_type": additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else ''
+                    "custom_category": additional_item_info['Group'] if str(additional_item_info['Group'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_category"),
+                    "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_size"),
+                    "custom_type": additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_type")
                 })
             else:
                 
@@ -68,13 +68,13 @@ def read_excel():
 
                     additional_item_info = matched_row.iloc[0].to_dict()
                     frappe.db.set_value("Item", item_doc.name, {
-                        "custom_category": additional_item_info['Category'] if str(additional_item_info['Category'])!="nan" else '',
-                        "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else '',
-                        "custom_colour": additional_item_info['Colour']  if str(additional_item_info['Colour'])!="nan" else '',
-                        "custom_sub_category": additional_item_info['Sub Category']  if str(additional_item_info['Sub Category'])!="nan" else '',
-                        "custom_collection": additional_item_info['Collection']  if str(additional_item_info['Collection'])!="nan" else '',
-                        "custom_design": additional_item_info['Design']  if str(additional_item_info['Design'])!="nan" else '',
-                        "custom_base_cloth": additional_item_info['Base Cloth']  if str(additional_item_info['Base Cloth'])!="nan" else ''
+                        "custom_category": additional_item_info['Category'] if str(additional_item_info['Category'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_category"),
+                        "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_size"),
+                        "custom_colour": additional_item_info['Colour']  if str(additional_item_info['Colour'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_colour"),
+                        "custom_sub_category": additional_item_info['Sub Category']  if str(additional_item_info['Sub Category'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_sub_category"),
+                        "custom_collection": additional_item_info['Collection']  if str(additional_item_info['Collection'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_collection"),
+                        "custom_design": additional_item_info['Design']  if str(additional_item_info['Design'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_design"),
+                        "custom_base_cloth": additional_item_info['Base Cloth']  if str(additional_item_info['Base Cloth'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_base_cloth")
                     })
             
             index+=1

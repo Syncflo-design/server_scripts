@@ -5,7 +5,6 @@ frappe.ui.form.on('Data Export', {
     reference_doctype: function(frm){
         if (frm.doc.reference_doctype=="Item"){
             const required_fields = [
-                'name',
                 'item_code',
                 'custom_category',
                 'item_name',
