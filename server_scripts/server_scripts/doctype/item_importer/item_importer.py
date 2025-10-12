@@ -17,7 +17,7 @@ def start_long_process(file_path):
         queue="long",                   # queue for heavy jobs
         timeout=3600,                   # 1 hour max
         job_name=f"process_{frappe.generate_hash()}", 
-        data=file_path
+        file_path=file_path
     )
     return "Task has been enqueued successfully!"
 
