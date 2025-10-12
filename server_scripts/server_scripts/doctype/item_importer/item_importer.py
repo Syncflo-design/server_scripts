@@ -20,7 +20,7 @@ def start_long_process(file_path):
         data=file_path
     )
     return "Task has been enqueued successfully!"
-@frappe.whitelist()
+
 def import_items(file_path):
 	file_doc = frappe.get_doc("File", {"file_url": file_path})
 	file_contents = file_doc.get_content()
