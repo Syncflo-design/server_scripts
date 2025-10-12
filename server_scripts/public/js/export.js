@@ -15,9 +15,9 @@ frappe.ui.form.on('Data Export', {
                 'custom_size',
                 'custom_base_cloth',
                 'image',
-                'custom_sculptor',
-                'custom_thrower',
-                'custom_painter',
+                'custom_sculptor_c',
+                'custom_thrower_c',
+                'custom_painter_c',
                 'custom_condition',
                 'description'
             ]
