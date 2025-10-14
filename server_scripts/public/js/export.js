@@ -24,10 +24,13 @@ frappe.ui.form.on('Data Export', {
             const unselect = document.querySelector('[data-fieldname="unselect_all"]');
 
             unselect.children[0].children[1].children[0].children[0].click();
-            required_fields.forEach((field)=>{
+            Promise.all(required_fields.map(async (field)=>{
             document.querySelector(`[data-unit="${field}"]`).click();
             
+            })).then(()=>{
+                $('input[type="checkbox"]').prop('disabled',true);
             })
+            
             document.querySelector(`[data-fieldname="export_without_main_header"]`).click();
         }
     }
