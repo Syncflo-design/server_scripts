@@ -11,7 +11,7 @@ frappe.ui.form.on("Item Importer", {
                     return
                 }
                 frappe.call({
-                    method: "server_scripts.server_scripts.doctype.item_importer.item_importer.start_long_process",
+                    method: "server_scripts.server_scripts.doctype.item_importer.item_importer.import_items",
                     args: {
                         file_path: frm.doc.attach_excel_file
                     },

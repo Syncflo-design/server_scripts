@@ -46,6 +46,7 @@ def read_excel():
         df_fashion = pd.read_excel(file_stream, sheet_name="Fashion")
         for item in items:
             item_doc = frappe.get_doc("Item",item['name'])
+            frappe.db.set_value("Item",item_doc.name,{"custom_item_barcode": item_doc.item_code}) if not item_doc.custom_item_barcode else None
             # read spreadsheet file
             
             # Use pandas to read the Excel file directly from the byte stream
@@ -58,7 +59,7 @@ def read_excel():
                 frappe.db.set_value("Item", item_doc.name, {
                     "custom_category": additional_item_info['Group'] if str(additional_item_info['Group'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_category"),
                     "custom_size": additional_item_info['Size'] if str(additional_item_info['Size'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_size"),
-                    "custom_type": additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_type")
+                    "custom_type": additional_item_info['Type'] if str(additional_item_info['Type'])!="nan" else frappe.db.get_value("Item", item_doc.name, "custom_type"),
                 })
             else:
                 
@@ -91,9 +92,35 @@ def read_excel():
     
 
 @frappe.whitelist()  # allow guests if needed
-def get_item_attribute_values(attribute):
-    return frappe.get_all(
+def get_item_attribute_values(attribute,field):
+    options = frappe.get_all(
         "Item Attribute Value",
         filters={"parent": attribute},
         fields=["attribute_value"]
     )
+    existing_options = frappe.db.get_value("Custom Field",{"dt": "Item", "fieldname": field},"options")
+    new_options = "\n".join(d["attribute_value"] for d in options)
+    if existing_options!=new_options:
+        frappe.db.set_value(
+            "Custom Field",
+            {"dt": "Item", "fieldname": field},  # DocType name & fieldname
+            "options",
+            new_options
+        )
+        frappe.clear_cache(doctype="Custom Field")
+    return options
+
+def item_attribute_update(doc,event):
+    
+    custom_options_field = {
+            'Design': 'custom_design',
+            'Colour': 'custom_colour',
+            'Collection': 'custom_collection',
+            'Base Cloth': 'custom_base_cloth',
+            'Type': 'custom_type',
+            'Size': 'custom_size'
+
+        }
+    for key,value in custom_options_field.items():
+        get_item_attribute_values(key,value)
+   

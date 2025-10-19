@@ -26,13 +26,14 @@ frappe.ui.form.on('Item', {
             'Colour': 'custom_colour',
             'Collection': 'custom_collection',
             'Base Cloth': 'custom_base_cloth',
-            'Type': 'custom_type'
+            'Type': 'custom_type',
+            'Size': 'custom_size'
 
         }
         Object.entries(custom_options_field).forEach(([key, value]) => {
             frappe.call({
                 method: "server_scripts.server_scripts.read_excel.get_item_attribute_values",
-                args: { attribute: key },
+                args: { attribute: key, field: value },
                 callback: function(r) {
                     if (r.message) {
                         frm.fields_dict[value].df.options = "";
