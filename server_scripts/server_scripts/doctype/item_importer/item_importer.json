@@ -6,8 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "attach_excel_file",
-  "error_log",
-  "no_of_successful_items_insertedupdated"
+  "imported"
  ],
  "fields": [
   {
@@ -16,25 +15,23 @@
    "label": "Attach Excel File"
   },
   {
-   "fieldname": "error_log",
-   "fieldtype": "Text Editor",
-   "label": "Error Log",
-   "read_only": 1
-  },
-  {
-   "fieldname": "no_of_successful_items_insertedupdated",
-   "fieldtype": "Int",
-   "label": "No. of Successful Items Inserted/Updated",
+   "default": "0",
+   "fieldname": "imported",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "imported",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-01 14:48:30.735902",
- "modified_by": "matapaulchristian@gmail.com",
+ "modified": "2025-10-19 14:01:31.011808",
+ "modified_by": "Administrator",
  "module": "Server Scripts",
  "name": "Item Importer",
+ "naming_rule": "Expression",
  "owner": "matapaulchristian@gmail.com",
  "permissions": [
   {
@@ -54,5 +51,6 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "attach_excel_file"
 }

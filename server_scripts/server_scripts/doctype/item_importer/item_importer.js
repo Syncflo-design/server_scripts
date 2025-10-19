@@ -3,7 +3,11 @@
 
 frappe.ui.form.on("Item Importer", {
 	refresh(frm) {
+
         if (!frm.is_new()) {
+            if(frm.doc.imported){
+                frm.disable_save();
+            }
             // Add a single custom button
             frm.add_custom_button(__('📥 Import Data'), function() {
                 if(!frm.doc.attach_excel_file){
@@ -17,8 +21,10 @@ frappe.ui.form.on("Item Importer", {
                     },
                     callback: function(r) {
                         if (!r.exc) {
+                            
+                            cur_frm.set_value('imported',1);
+                            frm.save();
                             frappe.msgprint(__('Data imported successfully!'));
-                            frm.reload_doc();
                         }
                     }
                 });
