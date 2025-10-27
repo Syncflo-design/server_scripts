@@ -54,7 +54,7 @@ def import_items(file_path):
 			row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
 		
 
-		company = frappe.get_doc("Company","Ardmore")
+		company = frappe.get_doc("Company","SageTesting")
 		account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
 		# if not account:
 			# new_account = frappe.get_doc({
