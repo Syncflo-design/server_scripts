@@ -19,12 +19,14 @@ frappe.ui.form.on("Item Importer", {
                     args: {
                         file_path: frm.doc.attach_excel_file
                     },
+                    freeze: true,
+                    freeze_message: __("Importing Items... please wait."),
                     callback: function(r) {
                         if (!r.exc) {
                             
                             cur_frm.set_value('imported',1);
                             frm.save();
-                            frappe.msgprint(__('Data imported successfully!'));
+                            frappe.msgprint(__('Items imported successfully!'));
                         }
                     }
                 });
