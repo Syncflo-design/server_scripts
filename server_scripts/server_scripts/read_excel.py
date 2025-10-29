@@ -108,6 +108,7 @@ def get_item_attribute_values(attribute,field):
             new_options
         )
         frappe.clear_cache(doctype="Custom Field")
+
     return options
 
 def item_attribute_update(doc,event):
@@ -123,4 +124,5 @@ def item_attribute_update(doc,event):
         }
     for key,value in custom_options_field.items():
         get_item_attribute_values(key,value)
+    frappe.db.commit()
    
