@@ -94,7 +94,8 @@ def import_items(file_path):
 		if frappe.db.exists("Item",row['Code']):
 			frappe.db.set_value("Item", row['Code'],{
 				"item_group": "All Item Groups", #temporary
-				"description":  check_value(row,"Description","description","Item",row['Code']) ,
+				"item_name":  check_value(row,"Description","description","Item",row['Code']),
+				"description":  check_value(row,"Description","description","Item",row['Code']),
 				"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
 				"custom_wholesesale_price_ex_vat": check_value(row,"Price exclusiveW","custom_wholesesale_price_ex_vat","Item",row['Code']),
 				"custom_wholesale_price_incl_vat": check_value(row,"Price inclusiveW","custom_wholesale_price_incl_vat","Item",row['Code']),
@@ -155,6 +156,7 @@ def import_items(file_path):
 				"item_code": row['Code'],
 				"item_group": "All Item Groups",
 				"description": check_value(row,"Description","description","Item",row['Code']),
+				"item_name": check_value(row,"Description","description","Item",row['Code']),
 				"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
 				"uoms": [
 					{
