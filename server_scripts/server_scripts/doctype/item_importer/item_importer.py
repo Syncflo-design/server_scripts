@@ -112,7 +112,8 @@ def import_items(file_path):
 				"custom_painter_c": check_value(row,"STAFF CODE: Painter","custom_painter_c","Item",row['Code']),
 				"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
 				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
-				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code'])
+				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
+				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code'])
 			})
 			
 			item = frappe.get_doc("Item", row['Code'])
@@ -180,6 +181,7 @@ def import_items(file_path):
 				"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
 				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
 				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
+				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
 				"item_defaults": [{
 					"expense_account": row['Purchases Account'] if row['Purchases Account']!="nan" else "",
 					"income_account": row['Sales Account'] if row['Sales Account']!="nan" else ""
