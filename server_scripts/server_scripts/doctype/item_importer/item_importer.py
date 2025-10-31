@@ -91,7 +91,7 @@ def import_items(file_path):
 			options = frappe.db.get_value("Custom Field",{"dt": "Item", "fieldname": value},"options")
 			row[key] = row[key] if str(row[key]) in options else ''
 
-		if frappe.db.exists("Item",row['Code']):
+		if frappe.db.exists("Item",row['Code'],"name"):
 			frappe.db.set_value("Item", row['Code'],{
 				"item_group": "All Item Groups", #temporary
 				"item_name":  check_value(row,"Description","description","Item",row['Code']),
