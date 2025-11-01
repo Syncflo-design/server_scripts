@@ -263,5 +263,14 @@ def import_items(file_path):
 				"customer": "Price inclusiveR"
 			})
 			doc.insert()
+			doc=frappe.get_doc({
+				"doctype": "Item Price",
+				"item_code": row["Code"],
+				"price_list": "Standard Selling",
+				"price_list_rate": row["Price inclusiveR"],
+				"custom_type": "Inclusive",
+				"uom": row['Unit'],
+			})
+			doc.insert()
 		frappe.db.commit()	
 			
