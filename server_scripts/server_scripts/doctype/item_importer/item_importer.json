@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "company",
   "attach_excel_file",
   "imported"
  ],
@@ -22,12 +23,18 @@
    "in_standard_filter": 1,
    "label": "imported",
    "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-10-19 14:01:31.011808",
+ "modified": "2025-11-23 16:02:51.015182",
  "modified_by": "Administrator",
  "module": "Server Scripts",
  "name": "Item Importer",

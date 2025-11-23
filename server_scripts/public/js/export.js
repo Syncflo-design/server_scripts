@@ -1,6 +1,3 @@
-
-
-
 frappe.ui.form.on('Data Export', {
     reference_doctype: function(frm){
         if (frm.doc.reference_doctype=="Item"){

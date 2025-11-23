@@ -7,7 +7,7 @@ frappe.ui.form.on("Item Importer", {
         if (!frm.is_new()) {
             if(frm.doc.imported){
                 frm.disable_save();
-            }else{
+            }else if(frm.doc.company){
                 // Add a single custom button
                 frm.add_custom_button(__('📥 Import Data'), function() {
                     if(!frm.doc.attach_excel_file){
@@ -17,7 +17,8 @@ frappe.ui.form.on("Item Importer", {
                     frappe.call({
                         method: "server_scripts.server_scripts.doctype.item_importer.item_importer.import_items",
                         args: {
-                            file_path: frm.doc.attach_excel_file
+                            file_path: frm.doc.attach_excel_file,
+                            company: frm.doc.company
                         },
                         freeze: true,
                         freeze_message: __("Importing Items... please wait."),

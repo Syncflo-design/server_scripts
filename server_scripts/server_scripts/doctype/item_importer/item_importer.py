@@ -23,7 +23,7 @@ def start_long_process(file_path):
     return "Task has been enqueued successfully!"
 
 @frappe.whitelist()
-def import_items(file_path):
+def import_items(file_path,company):
 	file_doc = frappe.get_doc("File", {"file_url": file_path})
 	file_contents = file_doc.get_content()
 	file_stream = BytesIO(file_contents)
@@ -54,7 +54,7 @@ def import_items(file_path):
 			row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
 		
 
-		company = frappe.get_doc("Company","SageTesting")
+		company = frappe.get_doc("Company",company)
 		account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
 		# if not account:
 			# new_account = frappe.get_doc({
