@@ -281,6 +281,7 @@ def import_items(file_path,company):
 					"item_code": row["Code"],
 					"t_warehouse": "Finished Goods - ACT",
 					"qty": 1,
+					"basic_rate": row["Price inclusiveR"]
 				}
 			]
 		})
