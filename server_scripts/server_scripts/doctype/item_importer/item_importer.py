@@ -275,6 +275,7 @@ def import_items(file_path,company):
 		stock_entry = frappe.get_doc({
 			"doctype": "Stock Entry",
 			"stock_entry_type": "Material Receipt",
+			"company": company,
 			"items": [
 				{
 					"item_code": row["Code"],
@@ -287,5 +288,5 @@ def import_items(file_path,company):
 		stock_entry.insert()
 		stock_entry.submit()
 		frappe.db.commit()	
-		
+
 			
