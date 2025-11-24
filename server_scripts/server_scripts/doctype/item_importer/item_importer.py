@@ -37,7 +37,7 @@ def import_items(file_path,company):
 			'custom_thrower_rate','custom_painter_rate','custom_item_cost','custom_overhead','price_list_rate'
 		]
 		return row[column] if str(row[column])!="nan" and frappe.db.get_value(doctype, id, field)!=row[column] else (frappe.db.get_value(doctype, id, field) if frappe.db.get_value(doctype, id, field) else ('' if field not in currency_fields else 0))
-	
+	company = frappe.get_doc("Company",company)
 	for index,row in sheet.iterrows():
 		row["Manufacture Date"] = datetime.strptime(row["Manufacture Date"], "%d/%m/%Y").strftime("%Y-%m-%d")
 		if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name"):
@@ -54,7 +54,7 @@ def import_items(file_path,company):
 			row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
 		
 
-		company = frappe.get_doc("Company",company)
+		
 		account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
 		# if not account:
 			# new_account = frappe.get_doc({
@@ -275,13 +275,12 @@ def import_items(file_path,company):
 		stock_entry = frappe.get_doc({
 			"doctype": "Stock Entry",
 			"stock_entry_type": "Material Receipt",
-			"company": company,
+			"company": company.name,
 			"items": [
 				{
 					"item_code": row["Code"],
 					"t_warehouse": "Finished Goods - ACT",
 					"qty": 1,
-					"basic_rate": row["Price inclusiveR"]
 				}
 			]
 		})
