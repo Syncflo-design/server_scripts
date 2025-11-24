@@ -272,5 +272,20 @@ def import_items(file_path,company):
 				"uom": row['Unit'],
 			})
 			doc.insert()
+		stock_entry = frappe.get_doc({
+			"doctype": "Stock Entry",
+			"stock_entry_type": "Material Receipt",
+			"items": [
+				{
+					"item_code": row["Code"],
+					"t_warehouse": "Finished Goods - ACT",
+					"qty": 1,
+					"basic_rate": row["Price inclusiveR"]
+				}
+			]
+		})
+		stock_entry.insert()
+		stock_entry.submit()
 		frappe.db.commit()	
+		
 			
