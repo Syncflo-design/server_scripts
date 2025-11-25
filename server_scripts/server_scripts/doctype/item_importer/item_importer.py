@@ -30,7 +30,6 @@ def import_items(file_path,company):
 	file_stream.seek(0)
 	sheet = pd.read_excel(file_stream, sheet_name="Kiln Sheet",header=1)
 
-
 	def check_value(row,column,field,doctype,id):
 		currency_fields = [
 			'custom_wholesesale_price_ex_vat','custom_wholesale_price_incl_vat','custom_retail_price_excl_vat','custom_retail_price_incl_vat','valuation_rate','custom_sculptor_rate',
@@ -113,9 +112,9 @@ def import_items(file_path,company):
 				"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
 				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
 				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
-				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code'])
+				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
 			})
-			
+			print(check_value(row,"Cost","valuation_rate","Item",row['Code']))
 			item = frappe.get_doc("Item", row['Code'])
 			
 			uom_row_name = frappe.db.exists(
@@ -281,7 +280,7 @@ def import_items(file_path,company):
 					"item_code": row["Code"],
 					"t_warehouse": "Finished Goods - ACT",
 					"qty": 1,
-					"basic_rate": row["Price inclusiveR"]
+					"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
 				}
 			]
 		})
