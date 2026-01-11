@@ -133,7 +133,7 @@ doctype_js = {
 # Override standard doctype classes
 
 # override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
+# 	'DataExporter': "server_scripts.public.py.exporter.CustomDataExporter"
 # }
 
 # Document Events
@@ -180,9 +180,9 @@ doc_events = {
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "server_scripts.event.get_events"
-# }
+override_whitelisted_methods = {
+	"frappe.core.doctype.data_export.exporter.export_data": "server_scripts.public.py.exporter.export_data_custom"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

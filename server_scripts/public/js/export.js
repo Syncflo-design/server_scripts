@@ -19,16 +19,19 @@ frappe.ui.form.on('Data Export', {
                 'description'
             ]
             const unselect = document.querySelector('[data-fieldname="unselect_all"]');
-
+            document.querySelector(`input[data-fieldname="export_without_main_header"]`).click()
+           
             unselect.children[0].children[1].children[0].children[0].click();
             Promise.all(required_fields.map(async (field)=>{
             document.querySelector(`[data-unit="${field}"]`).click();
-            
+             
             })).then(()=>{
                 $('input[type="checkbox"]').prop('disabled',true);
+                setTimeout(()=>{
+                    $(`input[data-fieldname="export_without_main_header"]`).prop('disabled',true);
+                },60)
             })
             
-            document.querySelector(`[data-fieldname="export_without_main_header"]`).click();
         }
     }
 

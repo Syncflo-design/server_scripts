@@ -114,7 +114,6 @@ def import_items(file_path,company):
 				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
 				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
 			})
-			print(check_value(row,"Cost","valuation_rate","Item",row['Code']))
 			item = frappe.get_doc("Item", row['Code'])
 			
 			uom_row_name = frappe.db.exists(
