@@ -4,7 +4,7 @@ $(document).ready(function () {
 
     let interval = setInterval(() => {
         
-        if (cur_frm && cur_frm.doc && frappe) {
+        if (cur_frm && cur_frm.doc && frappe && cur_pos) {
             cur_frm.doc.custom_sales_representative='asdasdasdsad';
             console.log("Custom POS logic loaded!");
             
@@ -54,8 +54,8 @@ $(document).ready(function () {
                 <span>Ctrl+S</span>
             </kbd>
         </a>
-    </li><li class="user-action">
-        <a class="grey-link dropdown-item" href="#" onclick="return false;">
+    </li><li class="user-action" id="closePos">
+        <a class="grey-link dropdown-item" >
 
             <span class="menu-item-label">Close the POS</span>
             <kbd class="pull-right">
@@ -69,11 +69,13 @@ $(document).ready(function () {
         </a>
     </li><li class="dropdown-divider user-action"></li></ul>      </div>      <button class="btn btn-secondary btn-default btn-sm hide"></button>      <div class="actions-btn-group hide">       <button type="button" class="btn btn-primary btn-sm" data-toggle="dropdown" aria-expanded="false">        <span>         <span class="hidden-xs actions-btn-group-label" data-label="Actions"><span><span class="alt-underline">A</span>ctions</span></span>         <svg class="icon icon-xs">          <use href="#icon-select">          </use>         </svg>        </span>       </button>       <ul class="dropdown-menu dropdown-menu-right" role="menu">       </ul>      </div>      <button class="btn btn-primary btn-sm hide primary-action"></button>     </div>    </div>
                 `;
+                document.getElementById("closePos").addEventListener("click", cur_pos.close_pos.bind(cur_pos));
                         }
+                        
                     }
                 });
                 
-
+            
             clearInterval(interval);
 
         }
