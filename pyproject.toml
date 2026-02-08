@@ -21,5 +21,4 @@ build-backend = "flit_core.buildapi"
 [tool.bench.dev-dependencies]
 # package_name = "~=1.1.0"
 [tool.bench.frappe-dependencies]
-python = ">=3.14,<3.1"
-node = ">=24"
+frappe = ">=16.0.0"
