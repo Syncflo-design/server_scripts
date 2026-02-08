@@ -4,7 +4,7 @@ authors = [
     { name = "Paul Christian Mata", email = "matapaulchristian@gmail.com"}
 ]
 description = "External Libraries to import in server script"
-requires-python = ">=3.10"
+requires-python = ">=3.14,<3.15"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
