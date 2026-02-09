@@ -113,6 +113,9 @@ def import_items(file_path,company):
 				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
 				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
 				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
+				"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+				"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+				"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
 			})
 			item = frappe.get_doc("Item", row['Code'])
 			
@@ -183,7 +186,10 @@ def import_items(file_path,company):
 				"item_defaults": [{
 					"expense_account": row['Purchases Account'] if row['Purchases Account']!="nan" else "",
 					"income_account": row['Sales Account'] if row['Sales Account']!="nan" else ""
-				}]
+				}],
+				"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+				"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+				"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
 			})
 			item.insert()
 		prices = {
