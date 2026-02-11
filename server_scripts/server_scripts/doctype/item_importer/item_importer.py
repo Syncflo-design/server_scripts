@@ -286,7 +286,7 @@ def import_items(file_path,company):
 				"items": [
 					{
 						"item_code": row["Code"],
-						"t_warehouse": "Finished Goods - ACT - A",
+						"t_warehouse": "Finished Goods - ACT",
 						"qty": 1,
 						"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
 					}
