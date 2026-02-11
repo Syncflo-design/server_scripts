@@ -6,7 +6,7 @@ import frappe
 from frappe.model.document import Document
 from datetime import datetime
 from server_scripts.server_scripts.read_excel import get_item_attribute_values
-
+import traceback
 class ItemImporter(Document):
 	pass
 
@@ -297,7 +297,7 @@ def import_items(file_path,company):
 			frappe.db.commit()	
 	except Exception as e:
 		print(current_row+3)
-		frappe.throw(f'Error on row {current_row+3}<br>{str(e)}')
+		frappe.throw(f'Error on row {current_row+3}<br>{traceback.format_exc()}')
 		
 
 
