@@ -24,273 +24,281 @@ def start_long_process(file_path):
 
 @frappe.whitelist()
 def import_items(file_path,company):
-	file_doc = frappe.get_doc("File", {"file_url": file_path})
-	file_contents = file_doc.get_content()
-	file_stream = BytesIO(file_contents)
-	file_stream.seek(0)
-	sheet = pd.read_excel(file_stream, sheet_name="Kiln Sheet",header=1)
+	current_row=0
+	try:
+		file_doc = frappe.get_doc("File", {"file_url": file_path})
+		file_contents = file_doc.get_content()
+		file_stream = BytesIO(file_contents)
+		file_stream.seek(0)
+		sheet = pd.read_excel(file_stream, sheet_name="Kiln Sheet",header=1)
 
-	def check_value(row,column,field,doctype,id):
-		currency_fields = [
-			'custom_wholesesale_price_ex_vat','custom_wholesale_price_incl_vat','custom_retail_price_excl_vat','custom_retail_price_incl_vat','valuation_rate','custom_sculptor_rate',
-			'custom_thrower_rate','custom_painter_rate','custom_item_cost','custom_overhead','price_list_rate'
-		]
-		return row[column] if str(row[column])!="nan" and frappe.db.get_value(doctype, id, field)!=row[column] else (frappe.db.get_value(doctype, id, field) if frappe.db.get_value(doctype, id, field) else ('' if field not in currency_fields else 0))
-	company = frappe.get_doc("Company",company)
-	for index,row in sheet.iterrows():
-		row["Manufacture Date"] = datetime.strptime(row["Manufacture Date"], "%d/%m/%Y").strftime("%Y-%m-%d")
-		if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name"):
-			row["STAFF CODE: Sculptor"]=''
-		else:
-			row["STAFF CODE: Sculptor"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name")
-		if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name"):
-			row["STAFF CODE: Thrower"]=''
-		else:
-			row["STAFF CODE: Thrower"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name")
-		if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name"):
-			row["STAFF CODE: Painter"]=''
-		else:
-			row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
-		
-
-		
-		account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
-		# if not account:
-			# new_account = frappe.get_doc({
-			# 	"doctype": "Account",
-			# 	"account_name": row['Purchases Account'],
-			# 	"parent_account": "Expenses - "+company.abbr,
-			# 	"account_type": "Expense Account"
-			# })
-			# new_account.save()
-		
-		row['Purchases Account'] = account if account else ''
-		
-		
-		account = frappe.db.exists("Account",{"account_name":row['Sales Account']},"name")
-		
-		# if not account:
-			# new_account = frappe.get_doc({
-			# 	"doctype": "Account",
-			# 	"account_name": row['Sales Account'],
-			# 	"parent_account": "Income - "+company.abbr,
-			# 	"account_type": "Income Account"
-			# })
-			# new_account.save()
-		
-		row['Sales Account'] = account if account else ''
-		
-
-		custom_options_field = {
-            'Category': 'custom_type',
-            'Size': 'custom_size'
-        }	
-
-		for key,value in custom_options_field.items():
-			options = frappe.db.get_value("Custom Field",{"dt": "Item", "fieldname": value},"options")
-			row[key] = row[key] if str(row[key]) in options else ''
-
-		if frappe.db.exists("Item", {"item_code": row['Code']}):
-			frappe.db.set_value("Item", row['Code'],{
-				"item_group": "All Item Groups", #temporary
-				"item_name":  check_value(row,"Description","description","Item",row['Code']),
-				"description":  check_value(row,"Description","description","Item",row['Code']),
-				"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
-				"custom_wholesesale_price_ex_vat": check_value(row,"Price exclusiveW","custom_wholesesale_price_ex_vat","Item",row['Code']),
-				"custom_wholesale_price_incl_vat": check_value(row,"Price inclusiveW","custom_wholesale_price_incl_vat","Item",row['Code']),
-				"custom_retail_price_excl_vat": check_value(row,"Price Exclusive R","custom_retail_price_excl_vat","Item",row['Code']),
-				"custom_retail_price_incl_vat": check_value(row,"Price inclusiveR","custom_retail_price_incl_vat","Item",row['Code']),
-				"custom_size":  check_value(row,"Size","custom_size","Item",row['Code']),
-				"custom_created_date": datetime.now(),
-				"valuation_rate": check_value(row,"Cost","valuation_rate","Item",row['Code']),
-				"custom_quantity_on_hand": check_value(row,"Quantity","custom_quantity_on_hand","Item",row['Code']),
-				"custom_sculptor_c": check_value(row,"STAFF CODE: Sculptor","custom_sculptor_c","Item",row['Code']),
-				"custom_sculptor_rate": check_value(row,"AMOUNT.1","custom_sculptor_rate","Item",row['Code']),
-				"custom_thrower_c": check_value(row,"STAFF CODE: Thrower","custom_thrower_c","Item",row['Code']),
-				"custom_thrower_rate": check_value(row,"AMOUNT","custom_thrower_rate","Item",row['Code']),
-				"custom_painter_c": check_value(row,"STAFF CODE: Painter","custom_painter_c","Item",row['Code']),
-				"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
-				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
-				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
-				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
-				"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
-				"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
-				"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
-			})
-			item = frappe.get_doc("Item", row['Code'])
-			
-			uom_row_name = frappe.db.exists(
-				"UOM Conversion Detail",                    
-				{"parent": row['Code'],"uom": row['Unit']}, 
-				"name"  
-			)
-			if not uom_row_name:
-				item.append("uoms", {
-					"uom": row['Unit'],
-					"conversion_factor": 1
-				})
-				item.save()
-			
-			
-			accounts = frappe.db.exists(
-				"Item Default",                    
-				{"parent": row['Code'], "expense_account": row['Purchases Account'], "income_account": row['Sales Account'], "company": company.name}, 
-				"name"  
-			)
-			if not accounts:
-				if not item.item_defaults:
-
-					item.append("item_defaults", {
-						"expense_account": row['Purchases Account'],
-						"income_account": row['Sales Account'],
-						"company": company.name
-					})
-					
-					item.save()
-				else:
-					item.item_defaults[0].expense_account =  row['Purchases Account']
-					item.item_defaults[0].income_account = row['Sales Account']
-					item.item_defaults[0].company = company.name
-
-		else:
-			item = frappe.get_doc({
-				"doctype": "Item",
-				"item_code": row['Code'],
-				"item_group": "All Item Groups",
-				"description": check_value(row,"Description","description","Item",row['Code']),
-				"item_name": check_value(row,"Description","description","Item",row['Code']),
-				"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
-				"uoms": [
-					{
-						"uom": row['Unit'], 
-						"conversion_factor": 1
-					}
-				],
-				"custom_wholesesale_price_ex_vat": check_value(row,"Price exclusiveW","custom_wholesesale_price_ex_vat","Item",row['Code']),
-				"custom_wholesale_price_incl_vat": check_value(row,"Price inclusiveW","custom_wholesale_price_incl_vat","Item",row['Code']),
-				"custom_retail_price_excl_vat": check_value(row,"Price Exclusive R","custom_retail_price_excl_vat","Item",row['Code']),
-				"custom_retail_price_incl_vat": check_value(row,"Price inclusiveR","custom_retail_price_incl_vat","Item",row['Code']),
-				"custom_size":  check_value(row,"Size","custom_size","Item",row['Code']),
-				"custom_created_date": datetime.now(),
-				"valuation_rate": check_value(row,"Cost","valuation_rate","Item",row['Code']),
-				"custom_quantity_on_hand": check_value(row,"Quantity","custom_quantity_on_hand","Item",row['Code']),
-				"custom_sculptor_c": check_value(row,"STAFF CODE: Sculptor","custom_sculptor_c","Item",row['Code']),
-				"custom_sculptor_rate": check_value(row,"AMOUNT.1","custom_sculptor_rate","Item",row['Code']),
-				"custom_thrower_c": check_value(row,"STAFF CODE: Thrower","custom_thrower_c","Item",row['Code']),
-				"custom_thrower_rate": check_value(row,"AMOUNT","custom_thrower_rate","Item",row['Code']),
-				"custom_painter_c": check_value(row,"STAFF CODE: Painter","custom_painter_c","Item",row['Code']),
-				"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
-				"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
-				"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
-				"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
-				"item_defaults": [{
-					"expense_account": row['Purchases Account'] if row['Purchases Account']!="nan" else "",
-					"income_account": row['Sales Account'] if row['Sales Account']!="nan" else ""
-				}],
-				"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
-				"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
-				"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
-			})
-			item.insert()
-		prices = {
-				'Exclusive' : {'Price exclusiveW': 'Wholesale','Price Exclusive R': 'Retail'},
-				'Inclusive' : {'Price inclusiveW': 'Wholesale','Price inclusiveR': 'Retail'}
-			}
-		
-		if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name"):
-			id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name")
-			frappe.db.set_value("Item Price",id,{
-				"price_list_rate": check_value(row,"Price exclusiveW","price_list_rate","Item Price",id),
-				"uom": check_value(row,"Unit","uom","Item Price",id)
-			})
-		else:
-			doc=frappe.get_doc({
-				"doctype": "Item Price",
-				"item_code": row["Code"],
-				"price_list": "Wholesale",
-				"price_list_rate": row["Price exclusiveW"],
-				"custom_type": "Exclusive",
-				"uom": row['Unit'],
-				"customer": "Price exclusiveW"
-			})
-			doc.insert()
-
-		if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name"):
-			id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name")
-			frappe.db.set_value("Item Price",id,{
-				"price_list_rate": check_value(row,"Price Exclusive R","price_list_rate","Item Price",id),
-				"uom": check_value(row,"Unit","uom","Item Price",id)
-			})
-		else:
-			doc=frappe.get_doc({
-				"doctype": "Item Price",
-				"item_code": row["Code"],
-				"price_list": "Retail",
-				"price_list_rate": row["Price Exclusive R"],
-				"custom_type": "Exclusive",
-				"uom": row['Unit'],
-				"customer": "Price Exclusive R"
-			})
-			doc.insert()
-		
-		if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name"):
-			id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name")
-			frappe.db.set_value("Item Price",id,{
-				"price_list_rate": check_value(row,"Price inclusiveW","price_list_rate","Item Price",id),
-				"uom": check_value(row,"Unit","uom","Item Price",id)
-			})
-		else:
-			doc=frappe.get_doc({
-				"doctype": "Item Price",
-				"item_code": row["Code"],
-				"price_list": "Wholesale",
-				"price_list_rate": row["Price inclusiveW"],
-				"custom_type": "Inclusive",
-				"uom": row['Unit'],
-				"customer": "Price inclusiveW"
-			})
-			doc.insert()
-		if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name"):
-			id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name")
-			frappe.db.set_value("Item Price",id,{
-				"price_list_rate": check_value(row,"Price inclusiveR","price_list_rate","Item Price",id),
-				"uom": check_value(row,"Unit","uom","Item Price",id)
-			})
-		else:
-			doc=frappe.get_doc({
-				"doctype": "Item Price",
-				"item_code": row["Code"],
-				"price_list": "Retail",
-				"price_list_rate": row["Price inclusiveR"],
-				"custom_type": "Inclusive",
-				"uom": row['Unit'],
-				"customer": "Price inclusiveR"
-			})
-			doc.insert()
-			doc=frappe.get_doc({
-				"doctype": "Item Price",
-				"item_code": row["Code"],
-				"price_list": "Standard Selling",
-				"price_list_rate": row["Price inclusiveR"],
-				"custom_type": "Inclusive",
-				"uom": row['Unit'],
-			})
-			doc.insert()
-		stock_entry = frappe.get_doc({
-			"doctype": "Stock Entry",
-			"stock_entry_type": "Material Receipt",
-			"company": company.name,
-			"items": [
-				{
-					"item_code": row["Code"],
-					"t_warehouse": "Finished Goods - ACT",
-					"qty": 1,
-					"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
-				}
+		def check_value(row,column,field,doctype,id):
+			currency_fields = [
+				'custom_wholesesale_price_ex_vat','custom_wholesale_price_incl_vat','custom_retail_price_excl_vat','custom_retail_price_incl_vat','valuation_rate','custom_sculptor_rate',
+				'custom_thrower_rate','custom_painter_rate','custom_item_cost','custom_overhead','price_list_rate'
 			]
-		})
-		stock_entry.insert()
-		stock_entry.submit()
-		frappe.db.commit()	
+			return row[column] if str(row[column])!="nan" and frappe.db.get_value(doctype, id, field)!=row[column] else (frappe.db.get_value(doctype, id, field) if frappe.db.get_value(doctype, id, field) else ('' if field not in currency_fields else 0))
+		company = frappe.get_doc("Company",company)
+		for index,row in sheet.iterrows():
+			current_row=index
+			row["Manufacture Date"] = datetime.strptime(row["Manufacture Date"], "%d/%m/%Y").strftime("%Y-%m-%d")
+			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name"):
+				row["STAFF CODE: Sculptor"]=''
+			else:
+				row["STAFF CODE: Sculptor"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name")
+			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name"):
+				row["STAFF CODE: Thrower"]=''
+			else:
+				row["STAFF CODE: Thrower"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name")
+			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name"):
+				row["STAFF CODE: Painter"]=''
+			else:
+				row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
+			
+
+			
+			account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
+			# if not account:
+				# new_account = frappe.get_doc({
+				# 	"doctype": "Account",
+				# 	"account_name": row['Purchases Account'],
+				# 	"parent_account": "Expenses - "+company.abbr,
+				# 	"account_type": "Expense Account"
+				# })
+				# new_account.save()
+			
+			row['Purchases Account'] = account if account else ''
+			
+			
+			account = frappe.db.exists("Account",{"account_name":row['Sales Account']},"name")
+			
+			# if not account:
+				# new_account = frappe.get_doc({
+				# 	"doctype": "Account",
+				# 	"account_name": row['Sales Account'],
+				# 	"parent_account": "Income - "+company.abbr,
+				# 	"account_type": "Income Account"
+				# })
+				# new_account.save()
+			
+			row['Sales Account'] = account if account else ''
+			
+
+			custom_options_field = {
+				'Category': 'custom_type',
+				'Size': 'custom_size'
+			}	
+
+			for key,value in custom_options_field.items():
+				options = frappe.db.get_value("Custom Field",{"dt": "Item", "fieldname": value},"options")
+				row[key] = row[key] if str(row[key]) in options else ''
+
+			if frappe.db.exists("Item", {"item_code": row['Code']}):
+				frappe.db.set_value("Item", row['Code'],{
+					"item_group": "All Item Groups", #temporary
+					"item_name":  check_value(row,"Description","description","Item",row['Code']),
+					"description":  check_value(row,"Description","description","Item",row['Code']),
+					"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
+					"custom_wholesesale_price_ex_vat": check_value(row,"Price exclusiveW","custom_wholesesale_price_ex_vat","Item",row['Code']),
+					"custom_wholesale_price_incl_vat": check_value(row,"Price inclusiveW","custom_wholesale_price_incl_vat","Item",row['Code']),
+					"custom_retail_price_excl_vat": check_value(row,"Price Exclusive R","custom_retail_price_excl_vat","Item",row['Code']),
+					"custom_retail_price_incl_vat": check_value(row,"Price inclusiveR","custom_retail_price_incl_vat","Item",row['Code']),
+					"custom_size":  check_value(row,"Size","custom_size","Item",row['Code']),
+					"custom_created_date": datetime.now(),
+					"valuation_rate": check_value(row,"Cost","valuation_rate","Item",row['Code']),
+					"custom_quantity_on_hand": check_value(row,"Quantity","custom_quantity_on_hand","Item",row['Code']),
+					"custom_sculptor_c": check_value(row,"STAFF CODE: Sculptor","custom_sculptor_c","Item",row['Code']),
+					"custom_sculptor_rate": check_value(row,"AMOUNT.1","custom_sculptor_rate","Item",row['Code']),
+					"custom_thrower_c": check_value(row,"STAFF CODE: Thrower","custom_thrower_c","Item",row['Code']),
+					"custom_thrower_rate": check_value(row,"AMOUNT","custom_thrower_rate","Item",row['Code']),
+					"custom_painter_c": check_value(row,"STAFF CODE: Painter","custom_painter_c","Item",row['Code']),
+					"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
+					"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
+					"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
+					"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
+					"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+					"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+					"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
+				})
+				item = frappe.get_doc("Item", row['Code'])
+				
+				uom_row_name = frappe.db.exists(
+					"UOM Conversion Detail",                    
+					{"parent": row['Code'],"uom": row['Unit']}, 
+					"name"  
+				)
+				if not uom_row_name:
+					item.append("uoms", {
+						"uom": row['Unit'],
+						"conversion_factor": 1
+					})
+					item.save()
+				
+				
+				accounts = frappe.db.exists(
+					"Item Default",                    
+					{"parent": row['Code'], "expense_account": row['Purchases Account'], "income_account": row['Sales Account'], "company": company.name}, 
+					"name"  
+				)
+				if not accounts:
+					if not item.item_defaults:
+
+						item.append("item_defaults", {
+							"expense_account": row['Purchases Account'],
+							"income_account": row['Sales Account'],
+							"company": company.name
+						})
+						
+						item.save()
+					else:
+						item.item_defaults[0].expense_account =  row['Purchases Account']
+						item.item_defaults[0].income_account = row['Sales Account']
+						item.item_defaults[0].company = company.name
+
+			else:
+				item = frappe.get_doc({
+					"doctype": "Item",
+					"item_code": row['Code'],
+					"item_group": "All Item Groups",
+					"description": check_value(row,"Description","description","Item",row['Code']),
+					"item_name": check_value(row,"Description","description","Item",row['Code']),
+					"custom_type": check_value(row,"Category","custom_type","Item",row['Code']),
+					"uoms": [
+						{
+							"uom": row['Unit'], 
+							"conversion_factor": 1
+						}
+					],
+					"custom_wholesesale_price_ex_vat": check_value(row,"Price exclusiveW","custom_wholesesale_price_ex_vat","Item",row['Code']),
+					"custom_wholesale_price_incl_vat": check_value(row,"Price inclusiveW","custom_wholesale_price_incl_vat","Item",row['Code']),
+					"custom_retail_price_excl_vat": check_value(row,"Price Exclusive R","custom_retail_price_excl_vat","Item",row['Code']),
+					"custom_retail_price_incl_vat": check_value(row,"Price inclusiveR","custom_retail_price_incl_vat","Item",row['Code']),
+					"custom_size":  check_value(row,"Size","custom_size","Item",row['Code']),
+					"custom_created_date": datetime.now(),
+					"valuation_rate": check_value(row,"Cost","valuation_rate","Item",row['Code']),
+					"custom_quantity_on_hand": check_value(row,"Quantity","custom_quantity_on_hand","Item",row['Code']),
+					"custom_sculptor_c": check_value(row,"STAFF CODE: Sculptor","custom_sculptor_c","Item",row['Code']),
+					"custom_sculptor_rate": check_value(row,"AMOUNT.1","custom_sculptor_rate","Item",row['Code']),
+					"custom_thrower_c": check_value(row,"STAFF CODE: Thrower","custom_thrower_c","Item",row['Code']),
+					"custom_thrower_rate": check_value(row,"AMOUNT","custom_thrower_rate","Item",row['Code']),
+					"custom_painter_c": check_value(row,"STAFF CODE: Painter","custom_painter_c","Item",row['Code']),
+					"custom_painter_rate": check_value(row,"AMOUNT.2","custom_painter_rate","Item",row['Code']),
+					"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
+					"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
+					"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
+					"item_defaults": [{
+						"expense_account": row['Purchases Account'] if row['Purchases Account']!="nan" else "",
+						"income_account": row['Sales Account'] if row['Sales Account']!="nan" else ""
+					}],
+					"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+					"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+					"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
+				})
+				item.insert()
+			prices = {
+					'Exclusive' : {'Price exclusiveW': 'Wholesale','Price Exclusive R': 'Retail'},
+					'Inclusive' : {'Price inclusiveW': 'Wholesale','Price inclusiveR': 'Retail'}
+				}
+			
+			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name"):
+				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name")
+				frappe.db.set_value("Item Price",id,{
+					"price_list_rate": check_value(row,"Price exclusiveW","price_list_rate","Item Price",id),
+					"uom": check_value(row,"Unit","uom","Item Price",id)
+				})
+			else:
+				doc=frappe.get_doc({
+					"doctype": "Item Price",
+					"item_code": row["Code"],
+					"price_list": "Wholesale",
+					"price_list_rate": row["Price exclusiveW"],
+					"custom_type": "Exclusive",
+					"uom": row['Unit'],
+					"customer": "Price exclusiveW"
+				})
+				doc.insert()
+
+			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name"):
+				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name")
+				frappe.db.set_value("Item Price",id,{
+					"price_list_rate": check_value(row,"Price Exclusive R","price_list_rate","Item Price",id),
+					"uom": check_value(row,"Unit","uom","Item Price",id)
+				})
+			else:
+				doc=frappe.get_doc({
+					"doctype": "Item Price",
+					"item_code": row["Code"],
+					"price_list": "Retail",
+					"price_list_rate": row["Price Exclusive R"],
+					"custom_type": "Exclusive",
+					"uom": row['Unit'],
+					"customer": "Price Exclusive R"
+				})
+				doc.insert()
+			
+			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name"):
+				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name")
+				frappe.db.set_value("Item Price",id,{
+					"price_list_rate": check_value(row,"Price inclusiveW","price_list_rate","Item Price",id),
+					"uom": check_value(row,"Unit","uom","Item Price",id)
+				})
+			else:
+				doc=frappe.get_doc({
+					"doctype": "Item Price",
+					"item_code": row["Code"],
+					"price_list": "Wholesale",
+					"price_list_rate": row["Price inclusiveW"],
+					"custom_type": "Inclusive",
+					"uom": row['Unit'],
+					"customer": "Price inclusiveW"
+				})
+				doc.insert()
+			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name"):
+				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name")
+				frappe.db.set_value("Item Price",id,{
+					"price_list_rate": check_value(row,"Price inclusiveR","price_list_rate","Item Price",id),
+					"uom": check_value(row,"Unit","uom","Item Price",id)
+				})
+			else:
+				doc=frappe.get_doc({
+					"doctype": "Item Price",
+					"item_code": row["Code"],
+					"price_list": "Retail",
+					"price_list_rate": row["Price inclusiveR"],
+					"custom_type": "Inclusive",
+					"uom": row['Unit'],
+					"customer": "Price inclusiveR"
+				})
+				doc.insert()
+				doc=frappe.get_doc({
+					"doctype": "Item Price",
+					"item_code": row["Code"],
+					"price_list": "Standard Selling",
+					"price_list_rate": row["Price inclusiveR"],
+					"custom_type": "Inclusive",
+					"uom": row['Unit'],
+				})
+				doc.insert()
+			stock_entry = frappe.get_doc({
+				"doctype": "Stock Entry",
+				"stock_entry_type": "Material Receipt",
+				"company": company.name,
+				"items": [
+					{
+						"item_code": row["Code"],
+						"t_warehouse": "Finished Goods - ACT - A",
+						"qty": 1,
+						"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
+					}
+				]
+			})
+			stock_entry.insert()
+			stock_entry.submit()
+			frappe.db.commit()	
+	except Exception as e:
+		print(current_row+3)
+		frappe.throw(f'Error on row {current_row+3}<br>{str(e)}')
+		
+
 
 			
