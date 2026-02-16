@@ -25,6 +25,7 @@ def start_long_process(file_path):
 @frappe.whitelist()
 def import_items(file_path,company):
 	current_row=0
+	which_column=""
 	try:
 		file_doc = frappe.get_doc("File", {"file_url": file_path})
 		file_contents = file_doc.get_content()
@@ -33,6 +34,8 @@ def import_items(file_path,company):
 		sheet = pd.read_excel(file_stream, sheet_name="Kiln Sheet",header=1)
 
 		def check_value(row,column,field,doctype,id):
+			nonlocal which_column
+			which_column=column
 			currency_fields = [
 				'custom_wholesesale_price_ex_vat','custom_wholesale_price_incl_vat','custom_retail_price_excl_vat','custom_retail_price_incl_vat','valuation_rate','custom_sculptor_rate',
 				'custom_thrower_rate','custom_painter_rate','custom_item_cost','custom_overhead','price_list_rate'
@@ -41,22 +44,29 @@ def import_items(file_path,company):
 		company = frappe.get_doc("Company",company)
 		for index,row in sheet.iterrows():
 			current_row=index
+			which_column="Manufacture Date"
 			row["Manufacture Date"] = datetime.strptime(row["Manufacture Date"], "%d/%m/%Y").strftime("%Y-%m-%d")
+			which_column="STAFF CODE: Sculptor"
 			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name"):
 				row["STAFF CODE: Sculptor"]=''
 			else:
 				row["STAFF CODE: Sculptor"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Sculptor"]},"name")
+
+			which_column="STAFF CODE: Thrower"
 			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name"):
 				row["STAFF CODE: Thrower"]=''
 			else:
 				row["STAFF CODE: Thrower"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Thrower"]},"name")
+			
+
+			which_column="STAFF CODE: Painter"
 			if not frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name"):
 				row["STAFF CODE: Painter"]=''
 			else:
 				row["STAFF CODE: Painter"]=frappe.db.exists("Manufacturer",{'full_name':row["STAFF CODE: Painter"]},"name")
 			
 
-			
+			which_column="Purchases Account"
 			account = frappe.db.exists("Account",{"account_name":row['Purchases Account']},"name")
 			# if not account:
 				# new_account = frappe.get_doc({
@@ -69,7 +79,7 @@ def import_items(file_path,company):
 			
 			row['Purchases Account'] = account if account else ''
 			
-			
+			which_column="Sales Account"
 			account = frappe.db.exists("Account",{"account_name":row['Sales Account']},"name")
 			
 			# if not account:
@@ -90,9 +100,11 @@ def import_items(file_path,company):
 			}	
 
 			for key,value in custom_options_field.items():
+				which_column=key
 				options = frappe.db.get_value("Custom Field",{"dt": "Item", "fieldname": value},"options")
 				row[key] = row[key] if str(row[key]) in options else ''
 
+			which_column="Code"
 			if frappe.db.exists("Item", {"item_code": row['Code']}):
 				frappe.db.set_value("Item", row['Code'],{
 					"item_group": "All Item Groups", #temporary
@@ -116,17 +128,18 @@ def import_items(file_path,company):
 					"custom_item_cost": check_value(row,"Item Cost","custom_item_cost","Item",row['Code']),
 					"custom_overhead": check_value(row,"Overhead","custom_overhead","Item",row['Code']),
 					"custom_item_barcode": check_value(row,"Code","custom_item_barcode","Item",row['Code']),
-					"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
-					"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
-					"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
+					# "custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+					# "custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+					# "custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
 				})
 				item = frappe.get_doc("Item", row['Code'])
-				
+				which_column='Unit'
 				uom_row_name = frappe.db.exists(
 					"UOM Conversion Detail",                    
 					{"parent": row['Code'],"uom": row['Unit']}, 
 					"name"  
 				)
+
 				if not uom_row_name:
 					item.append("uoms", {
 						"uom": row['Unit'],
@@ -156,6 +169,7 @@ def import_items(file_path,company):
 						item.item_defaults[0].company = company.name
 
 			else:
+				which_column="Check Code,Purchases Account,Sales Account, or Unit"
 				item = frappe.get_doc({
 					"doctype": "Item",
 					"item_code": row['Code'],
@@ -190,16 +204,16 @@ def import_items(file_path,company):
 						"expense_account": row['Purchases Account'] if row['Purchases Account']!="nan" else "",
 						"income_account": row['Sales Account'] if row['Sales Account']!="nan" else ""
 					}],
-					"custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
-					"custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
-					"custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
+					# "custom_item_height": check_value(row,"Height","custom_item_height","Item",row['Code']),
+					# "custom_item_length": check_value(row,"Length","custom_item_length","Item",row['Code']),
+					# "custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
 				})
 				item.insert()
 			prices = {
 					'Exclusive' : {'Price exclusiveW': 'Wholesale','Price Exclusive R': 'Retail'},
 					'Inclusive' : {'Price inclusiveW': 'Wholesale','Price inclusiveR': 'Retail'}
 				}
-			
+			which_column="Price exclusiveW"
 			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name"):
 				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price exclusiveW"},"name")
 				frappe.db.set_value("Item Price",id,{
@@ -217,7 +231,7 @@ def import_items(file_path,company):
 					"customer": "Price exclusiveW"
 				})
 				doc.insert()
-
+			which_column="Price Exclusive R"
 			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name"):
 				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price Exclusive R"},"name")
 				frappe.db.set_value("Item Price",id,{
@@ -235,7 +249,7 @@ def import_items(file_path,company):
 					"customer": "Price Exclusive R"
 				})
 				doc.insert()
-			
+			which_column="Price inclusiveW"
 			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name"):
 				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Wholesale","customer": "Price inclusiveW"},"name")
 				frappe.db.set_value("Item Price",id,{
@@ -253,6 +267,8 @@ def import_items(file_path,company):
 					"customer": "Price inclusiveW"
 				})
 				doc.insert()
+
+			which_column="Price inclusiveR"
 			if frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name"):
 				id = frappe.db.exists("Item Price",{"item_code": row['Code'],"price_list": "Retail","customer": "Price inclusiveR"},"name")
 				frappe.db.set_value("Item Price",id,{
@@ -279,6 +295,7 @@ def import_items(file_path,company):
 					"uom": row['Unit'],
 				})
 				doc.insert()
+			which_column="Cost"
 			stock_entry = frappe.get_doc({
 				"doctype": "Stock Entry",
 				"stock_entry_type": "Material Receipt",
@@ -286,7 +303,7 @@ def import_items(file_path,company):
 				"items": [
 					{
 						"item_code": row["Code"],
-						"t_warehouse": "Finished Goods - ACT",
+						"t_warehouse": "Finished Goods - ACT - A",
 						"qty": 1,
 						"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
 					}
@@ -296,8 +313,7 @@ def import_items(file_path,company):
 			stock_entry.submit()
 			frappe.db.commit()	
 	except Exception as e:
-		print(current_row+3)
-		frappe.throw(f'Error on row {current_row+3}<br>{traceback.format_exc()}')
+		frappe.throw(f'Error on row {current_row+3}<br>Column: {which_column}<br><br>Technical Error: <br>{traceback.format_exc()}')
 		
 
 
