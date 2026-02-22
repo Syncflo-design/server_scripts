@@ -3,27 +3,27 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2026-02-21 15:25:36.167518",
+  "modified": "2026-02-22 11:25:31.122995",
   "name": "Cancelled",
-  "style": "",
+  "style": "Danger",
   "workflow_state_name": "Cancelled"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2026-02-21 15:23:37.951489",
+  "modified": "2026-02-22 11:26:00.882617",
   "name": "Received",
-  "style": "",
+  "style": "Success",
   "workflow_state_name": "Received"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2026-02-21 15:23:32.385703",
+  "modified": "2026-02-22 11:26:35.616802",
   "name": "Issued",
-  "style": "",
+  "style": "Info",
   "workflow_state_name": "Issued"
  }
 ]
