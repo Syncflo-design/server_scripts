@@ -248,3 +248,16 @@ override_whitelisted_methods = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+fixtures = [
+    {
+        "doctype": "Workflow State",
+        "filters": [
+            ["name", "in", ["Cancelled","Received","Issued"]]
+        ]
+    },{
+        "doctype": "Workflow",
+        "filters": [
+            ["name", "in", ["Stock Transfer Workflow"]]
+        ]
+    }
+]

@@ -1,0 +1,166 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-02-18 15:40:26.330355",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_un8j",
+  "amended_from",
+  "workflow_state",
+  "stock_entry",
+  "section_break_qcjg",
+  "company",
+  "column_break_gkaj",
+  "date_issued",
+  "date_received",
+  "section_break_vdph",
+  "source_warehouse",
+  "column_break_epmg",
+  "html_hria",
+  "column_break_msof",
+  "target_warehouse",
+  "section_break_uydk",
+  "items",
+  "scan_barcode"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_un8j",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Stock Transfer",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_qcjg",
+   "fieldtype": "Section Break",
+   "options": "Company"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_vdph",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Source Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_epmg",
+   "fieldtype": "Column Break",
+   "options": "<div style=\"display:flex; justify-content:center; align-items:center; padding:20px 0;margin-top:-7px\">\n    <svg viewBox=\"0 0 400 80\" style=\"width:100%; max-width:400px; height:auto;\">\n        \n        <defs>\n            <marker id=\"arrowhead\"\n                markerWidth=\"12\"\n                markerHeight=\"12\"\n                refX=\"9\"\n                refY=\"6\"\n                orient=\"auto\"\n                markerUnits=\"strokeWidth\">\n                <path d=\"M0,0 L12,6 L0,12 Z\" fill=\"#4f46e5\"></path>\n            </marker>\n        </defs>\n\n        <line x1=\"20\" y1=\"40\" x2=\"360\" y2=\"40\"\n              stroke=\"#4f46e5\"\n              stroke-width=\"5\"\n              stroke-linecap=\"round\"\n              marker-end=\"url(#arrowhead)\" />\n    </svg>\n</div>\n"
+  },
+  {
+   "fieldname": "html_hria",
+   "fieldtype": "HTML",
+   "options": "<div style=\"display:flex; justify-content:center; align-items:center; padding:20px 0;margin-top:-7px\">\n    <svg viewBox=\"0 0 400 80\" style=\"width:100%; max-width:400px; height:auto;\">\n        \n        <defs>\n            <marker id=\"arrowhead\"\n                markerWidth=\"12\"\n                markerHeight=\"12\"\n                refX=\"9\"\n                refY=\"6\"\n                orient=\"auto\"\n                markerUnits=\"strokeWidth\">\n                <path d=\"M0,0 L12,6 L0,12 Z\" fill=\"#4f46e5\"></path>\n            </marker>\n        </defs>\n\n        <line x1=\"20\" y1=\"40\" x2=\"360\" y2=\"40\"\n              stroke=\"#4f46e5\"\n              stroke-width=\"5\"\n              stroke-linecap=\"round\"\n              marker-end=\"url(#arrowhead)\" />\n    </svg>\n</div>\n"
+  },
+  {
+   "fieldname": "column_break_msof",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_warehouse",
+   "fieldtype": "Link",
+   "label": "Target Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_gkaj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date_issued",
+   "fieldtype": "Datetime",
+   "label": "Date Issued",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_received",
+   "fieldtype": "Datetime",
+   "label": "Date Received",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_uydk",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Stock Transfer Items",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scan_barcode",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Scan Barcode",
+   "options": "Barcode"
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "Workflow State",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Stock Entry",
+   "options": "Stock Entry",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-02-21 16:54:14.167982",
+ "modified_by": "Administrator",
+ "module": "Server Scripts",
+ "name": "Stock Transfer",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

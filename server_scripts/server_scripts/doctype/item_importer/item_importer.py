@@ -209,6 +209,22 @@ def import_items(file_path,company):
 					# "custom_item_width": check_value(row,"Width","custom_item_width","Item",row['Code']),
 				})
 				item.insert()
+				which_column="Cost"
+				stock_entry = frappe.get_doc({
+					"doctype": "Stock Entry",
+					"stock_entry_type": "Material Receipt",
+					"company": company.name,
+					"items": [
+						{
+							"item_code": row["Code"],
+							"t_warehouse": "Finished Goods - ACT",
+							"qty": 1,
+							"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
+						}
+					]
+				})
+				stock_entry.insert()
+				stock_entry.submit()
 			prices = {
 					'Exclusive' : {'Price exclusiveW': 'Wholesale','Price Exclusive R': 'Retail'},
 					'Inclusive' : {'Price inclusiveW': 'Wholesale','Price inclusiveR': 'Retail'}
@@ -295,22 +311,7 @@ def import_items(file_path,company):
 					"uom": row['Unit'],
 				})
 				doc.insert()
-			which_column="Cost"
-			stock_entry = frappe.get_doc({
-				"doctype": "Stock Entry",
-				"stock_entry_type": "Material Receipt",
-				"company": company.name,
-				"items": [
-					{
-						"item_code": row["Code"],
-						"t_warehouse": "Finished Goods - ACT",
-						"qty": 1,
-						"allow_zero_valuation_rate": 1 if not row["Cost"] else 0
-					}
-				]
-			})
-			stock_entry.insert()
-			stock_entry.submit()
+			
 			frappe.db.commit()	
 	except Exception as e:
 		frappe.throw(f'Error on row {current_row+3}<br>Column: {which_column}<br><br>Technical Error: <br>{traceback.format_exc()}')
