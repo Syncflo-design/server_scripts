@@ -27,7 +27,10 @@ frappe.ui.form.on("Item Importer", {
                                 
                                 cur_frm.set_value('imported',1);
                                 frm.save();
-                                frappe.msgprint(__('Items imported successfully!'));
+                                setTimeout(function(){
+                                    frappe.msgprint(__('Items imported successfully!'));
+                                },500)
+                                
                             }
                         }
                     });

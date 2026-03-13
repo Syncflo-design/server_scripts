@@ -96,6 +96,12 @@ frappe.ui.form.on("Stock Transfer", {
                 }
             };
         });
+        frm.set_query("item","items", function () {
+            return {
+                query: "server_scripts.server_scripts.doctype.stock_transfer.stock_transfer.in_stock_items",
+                filters: { warehouse: frm.doc.source_warehouse },
+            };
+        });
     },
     target_warehouse(frm){
         if (!frm.doc.company ) {
@@ -191,6 +197,7 @@ frappe.ui.form.on("Stock Transfer", {
 frappe.ui.form.on("Stock Transfer Items", {
     item: async function(frm,cdt,cdn){
         let row = locals[cdt][cdn];
+        
         if (!frm.doc.source_warehouse || !frm.doc.target_warehouse) {
             frappe.msgprint("Source and Target warehouse is required.");
             row.item="";
@@ -203,6 +210,7 @@ frappe.ui.form.on("Stock Transfer Items", {
                 frappe.msgprint(`Insufficient stock balance: ${stock_qty}.`);
             }
         }
+        
     },
     quantity: async function(frm,cdt,cdn) {
         let row = locals[cdt][cdn];

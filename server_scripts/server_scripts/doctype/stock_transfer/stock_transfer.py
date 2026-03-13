@@ -44,3 +44,18 @@ class StockTransfer(Document):
 def check_stock(item_code, warehouse):
     qty = get_stock_balance(item_code, warehouse)
     return qty
+
+@frappe.whitelist()
+def in_stock_items(doctype, txt, searchfield, start, page_len, filters):
+    bins = frappe.db.sql("""
+        SELECT 
+            b.item_code,
+            i.item_name,
+            b.actual_qty
+        FROM `tabBin` b
+        INNER JOIN `tabItem` i ON i.name = b.item_code
+        WHERE 
+            b.warehouse = %s
+            AND b.actual_qty > 0
+    """, (filters.get("warehouse"),), as_list=True)
+    return bins

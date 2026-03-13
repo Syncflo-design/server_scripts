@@ -7,6 +7,7 @@ from frappe.model.document import Document
 from datetime import datetime
 from server_scripts.server_scripts.read_excel import get_item_attribute_values
 import traceback
+import math
 class ItemImporter(Document):
 	pass
 
@@ -43,6 +44,7 @@ def import_items(file_path,company):
 			return row[column] if str(row[column])!="nan" and frappe.db.get_value(doctype, id, field)!=row[column] else (frappe.db.get_value(doctype, id, field) if frappe.db.get_value(doctype, id, field) else ('' if field not in currency_fields else 0))
 		company = frappe.get_doc("Company",company)
 		for index,row in sheet.iterrows():
+			if type(row['Code'])==float and math.isnan(row['Code']): break
 			current_row=index
 			which_column="Manufacture Date"
 			row["Manufacture Date"] = datetime.strptime(row["Manufacture Date"], "%d/%m/%Y").strftime("%Y-%m-%d")
