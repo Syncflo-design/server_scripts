@@ -6,7 +6,7 @@ $(document).ready(function () {
         
         if (cur_frm && cur_frm.doc && frappe && cur_pos) {
             cur_frm.doc.custom_sales_representative='asdasdasdsad';
-            console.log("Custom POS logic loaded!");
+            console.log("Custom POS logic loaded!!");
             
                 let options = '';
                 let salesrep = '';
@@ -15,10 +15,14 @@ $(document).ready(function () {
                 }
                 frappe.call({
                     method: "server_scripts.public.py.pos.get_sales_reps",
+                    args:{
+                        'pos_profile': cur_pos.pos_profile
+                    },
                     callback: function(r) {
+                        console.log(r.message)
                         if (r.message) {
                             r.message.forEach(name => {
-                                options+=`<option value='${name.full_name}'>${name.full_name}</option>`
+                                options+=`<option value='${name.user}'>${name.user}</option>`
                             });
                             salesrep = `<select type="text"  onchange="cur_frm.changeSalesRep(this.value)" autocomplete="off" class="input-with-feedback form-control ellipsis bold" maxlength="140" style="width:200px" id="salesrep">
                             <option>Select POS User</option>
@@ -28,7 +32,7 @@ $(document).ready(function () {
                                 
                                 $('div[class="page-title"]')[0].innerHTML += salesrep;
                                 $('span[class="indicator-pill no-indicator-dot whitespace-nowrap blue"]')[0].style.marginRight="10px";
-                            },1)
+                            },500)
                            
                 // document.getElementById("closePos").addEventListener("click", cur_pos.close_pos.bind(cur_pos));
                         }
