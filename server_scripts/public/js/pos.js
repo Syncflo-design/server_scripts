@@ -19,7 +19,6 @@ $(document).ready(function () {
                         'pos_profile': cur_pos.pos_profile
                     },
                     callback: function(r) {
-                        console.log(r.message)
                         if (r.message) {
                             r.message.forEach(name => {
                                 options+=`<option value='${name.user}'>${name.user}</option>`
@@ -29,9 +28,10 @@ $(document).ready(function () {
                             ${options}
                             </select>`;
                             setTimeout(function(){
-                                
-                                $('div[class="page-title"]')[0].innerHTML += salesrep;
-                                $('span[class="indicator-pill no-indicator-dot whitespace-nowrap blue"]')[0].style.marginRight="10px";
+                                for(var i =0; i<$('div[class="page-title"]').length;i++){
+                                    $('div[class="page-title"]')[i].innerHTML += salesrep;
+                                    $('span[class="indicator-pill no-indicator-dot whitespace-nowrap blue"]')[i].style.marginRight="10px";
+                                }
                             },500)
                            
                 // document.getElementById("closePos").addEventListener("click", cur_pos.close_pos.bind(cur_pos));
