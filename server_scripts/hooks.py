@@ -40,7 +40,6 @@ app_license = "mit"
 # webform_include_css = {"doctype": "public/css/doctype.css"}
 
 # include js in page
-page_js = {"point-of-sale" : "public/js/pos.js"}
 
 # include js in doctype views
 doctype_js = {

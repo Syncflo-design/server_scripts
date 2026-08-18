@@ -21,10 +21,11 @@
   {
    "default": "1",
    "fieldname": "quantity",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Quantity",
-   "reqd": 1
+   "reqd": 1,
+   "precision": "3"
   }
  ],
  "grid_page_length": 50,

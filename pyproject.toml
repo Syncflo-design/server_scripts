@@ -9,7 +9,7 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
-	"pandas>=2.2.3",
+    # pandas dropped 2026-08-18 with the Item Importer and the add_info backfill.
     "Werkzeug>=2.2.0"
 ]
 

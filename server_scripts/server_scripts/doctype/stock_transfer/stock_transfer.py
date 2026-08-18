@@ -5,6 +5,7 @@ import frappe
 from frappe.model.document import Document
 from erpnext.stock.utils import get_stock_balance
 from frappe.model.naming import make_autoname
+from frappe.utils import cint
 class StockTransfer(Document):
     def autoname(self):
         company_abbr = frappe.db.get_value("Company", self.company, "abbr")
@@ -47,15 +48,39 @@ def check_stock(item_code, warehouse):
 
 @frappe.whitelist()
 def in_stock_items(doctype, txt, searchfield, start, page_len, filters):
-    bins = frappe.db.sql("""
-        SELECT 
+    """Items held in the given warehouse, narrowed by what the user typed.
+
+    The original version accepted `txt`, `start` and `page_len` and used none of
+    them: it returned every in-stock item on every keystroke, unpaged. Typing
+    changed nothing, so the picker looked like it only ever held ceramics - the
+    first page by sort order. Reported twice as "the warehouse only has
+    ceramics" before anyone suspected the search box. Fixed 2026-08-18.
+    """
+    txt = "%%%s%%" % (txt or "")
+
+    return frappe.db.sql(
+        """
+        SELECT
             b.item_code,
             i.item_name,
             b.actual_qty
         FROM `tabBin` b
         INNER JOIN `tabItem` i ON i.name = b.item_code
-        WHERE 
-            b.warehouse = %s
+        WHERE
+            b.warehouse = %(warehouse)s
             AND b.actual_qty > 0
-    """, (filters.get("warehouse"),), as_list=True)
-    return bins
+            AND i.disabled = 0
+            AND (b.item_code LIKE %(txt)s OR i.item_name LIKE %(txt)s)
+        ORDER BY
+            CASE WHEN b.item_code LIKE %(txt)s THEN 0 ELSE 1 END,
+            b.item_code
+        LIMIT %(start)s, %(page_len)s
+        """,
+        {
+            "warehouse": filters.get("warehouse"),
+            "txt": txt,
+            "start": cint(start),
+            "page_len": cint(page_len),
+        },
+        as_list=True,
+    )
