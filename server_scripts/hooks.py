@@ -139,12 +139,6 @@ doctype_js = {
 # ---------------
 # Hook on document methods and events
 
-doc_events = {
-	"Item Attribute": {
-		"on_update": "server_scripts.server_scripts.read_excel.item_attribute_update",
-	}
-}
-
 # Scheduled Tasks
 # ---------------
 

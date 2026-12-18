@@ -16,14 +16,19 @@ Both states are restricted to the **POS User A** role, shipped as a fixture.
 Items can be picked by search or by scanning a barcode into the `scan_barcode` field.
 Only items actually in stock in the source warehouse are offered.
 
-**Item form Select options**
-`read_excel.py` keeps the Item form's Size, Colour, Type, Design, Collection and Base
-Cloth dropdowns in step with the Item Attribute records that define them, refreshing
-them whenever an Item Attribute is saved.
+**Item form artist links**
+`item.js` limits the Sculptor, Thrower and Painter fields to people with that role.
 
 **Item catalogue export**
 `exporter.py` / `export.js` override Frappe's Data Export for Item, forcing a fixed
 16-column layout and dropping all-blank rows.
+
+## Changes, 2026-12-18 (Syncflo)
+
+Removed `read_excel.py`. It rewrote the Item form's Size, Colour, Type, Design,
+Collection and Base Cloth dropdowns from the Item Attribute records every time anyone
+opened an Item, so every value added in Customize Form was wiped and items using it could
+not be saved. Those lists are now kept in Customize Form only, like Sub Category.
 
 ## Changes, 2026-08-18 (Syncflo)
 
